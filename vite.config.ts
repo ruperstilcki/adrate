@@ -4,11 +4,15 @@ import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
-/** Writes dist/_headers for Cloudflare Pages: the Content-Security-Policy needs the Supabase origin from the env. */
+/** Writes _headers into the build output for Cloudflare Pages: the Content-Security-Policy needs the Supabase origin from the env. */
 function securityHeaders(supabaseUrl: string | undefined): Plugin {
+  let outDir = 'dist'
   return {
     name: 'adrate-security-headers',
     apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir)
+    },
     closeBundle() {
       // Without a server the app shows "not configured"; the policy then allows no outside origin at all.
       const origin = supabaseUrl ? [new URL(supabaseUrl).origin] : []
@@ -43,7 +47,7 @@ function securityHeaders(supabaseUrl: string | undefined): Plugin {
         '  Cache-Control: public, max-age=31536000, immutable',
         '',
       ].join('\n')
-      writeFileSync(resolve(import.meta.dirname, 'dist/_headers'), headers)
+      writeFileSync(resolve(outDir, '_headers'), headers)
     },
   }
 }

@@ -1132,11 +1132,13 @@ button.chip {
   position: relative;
   flex: 1;
   min-height: 0;
-  display: grid;
-  place-items: center;
 }
 
+/* Pinned to the stage: in a grid or flow box, height: 100% follows the clip's own size, so a portrait clip
+   (720×1280) grew far past the screen. Here any clip, portrait or landscape, fits whole, with black bars. */
 .watch-stage video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;

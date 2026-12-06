@@ -141,6 +141,21 @@ test('leaving mid-ad asks first, and staying keeps the ad', async ({ page }) => 
   await expect(page).toHaveURL('http://localhost:4173/')
 })
 
+test('the whole clip fits on a short screen, with the controls below it', async ({ page }) => {
+  // The test clip is 320×180: at 640 px wide it would need 360 px of height, and the screen leaves it far less.
+  // Real ads are often portrait (720×1280), where the old layout showed only the top of the picture.
+  await page.setViewportSize({ width: 640, height: 300 })
+  await fakeSupabase(page)
+  await signedIn(page)
+  await page.goto('/watch/ad-2')
+  await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.videoHeight)).toBeGreaterThan(0)
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+  const [video, stage, controls] = [await box('video'), await box('.watch-stage'), await box('.watch-controls')]
+  expect(video.y + video.height).toBeLessThanOrEqual(stage.y + stage.height + 0.5)
+  expect(video.y + video.height).toBeLessThanOrEqual(controls.y + 0.5)
+  expect(controls.y + controls.height).toBeLessThanOrEqual(300)
+})
+
 test('a watched but unrated ad opens the rating directly', async ({ page }) => {
   const server = await fakeSupabase(page)
   server.views.push({ id: 'view-done', ad_id: 'ad-2', started: Date.now() - 60_000, completed: true, abandoned: false })
