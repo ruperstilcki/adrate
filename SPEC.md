@@ -91,15 +91,16 @@ Engleski i srpski (latinica), isti tekstovi kao Android. `scripts/import-android
 
 1. ✅ GitHub repo `ruperstilcki/adrate` (javan).
 2. ✅ Cloudflare → Workers & Pages → Create application → link za **Pages** na dnu (ne Workers forma sa „Deploy command“) → poveži repo: build `npm run build`, izlaz `dist`, env `VITE_SUPABASE_URL` i `VITE_SUPABASE_KEY`.
-3. Google Cloud → OAuth klijent **AdRate web**: Authorized JavaScript origins `https://adrate.pages.dev` i `http://localhost:5173`; Authorized redirect URI `https://grxvpbnugbnsrtioonfq.supabase.co/auth/v1/callback`.
-4. Supabase → Authentication → Sign In / Providers → Google: **Client Secret** web klijenta (Client IDs ostaju).
-5. Supabase → Authentication → URL Configuration: Site URL `https://adrate.pages.dev`; Redirect URLs `https://adrate.pages.dev/**` i `http://localhost:5173/**`.
+   GitHub aplikacija **Cloudflare Workers and Pages** mora da ima `adrate` u **Repository access** (github.com/settings/installations), inače Cloudflare piše „This project is disconnected from your Git account“ i push ne pravi novu verziju. Aplikaciju ne deinstalirati: to bi prekinulo i Saldo.
+3. ✅ Google Cloud → OAuth klijent **AdRate web**: Authorized JavaScript origins `https://adrate.pages.dev` (i `http://localhost:5173` tek ako zatreba prijava pri lokalnom razvoju); Authorized redirect URI `https://grxvpbnugbnsrtioonfq.supabase.co/auth/v1/callback`.
+4. ✅ Supabase → Authentication → Sign In / Providers → Google: **Client Secret** web klijenta (Client IDs ostaju). Google ceo secret prikazuje samo kad se napravi, pa se pravi novi (**Add Secret**); stari se posle isključuje i briše.
+5. ✅ Supabase → Authentication → URL Configuration: Site URL `https://adrate.pages.dev`; Redirect URLs `https://adrate.pages.dev/**` i `http://localhost:5173/**`.
 
 ## 9. Faze
 
 | Faza | Sadržaj | Status |
 |---|---|---|
-| W1 | Projekat, konfiguracija, prijava, onboarding, ban, raspored sa karticama, podešavanja (jezik, odjava) | ✅ kod i deploy (adrate.pages.dev); Google prijava čeka korake 3–5 iz §8 |
+| W1 | Projekat, konfiguracija, prijava, onboarding, ban, raspored sa karticama, podešavanja (jezik, odjava) | ✅ kod i deploy (adrate.pages.dev), Google prijava radi |
 | W2 | Feed, gledanje, ocena, komentari, moje ocene, profil i poeni, blokirani, brisanje naloga | ✅ |
 | W3 | Admin | ✅ |
 | W4 | E2E testovi, uputstvo za ručnu proveru (`docs/PROVERA.md`), politika privatnosti za web | ✅ testovi i uputstvo; politika privatnosti čeka sajt |
