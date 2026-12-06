@@ -89,8 +89,8 @@ Engleski i srpski (latinica), isti tekstovi kao Android. `scripts/import-android
 
 ## 8. Ručni koraci (daju se korak po korak kad dođu na red)
 
-1. GitHub repo `ruperstilcki/adrate` (javan) pravi Claude.
-2. Cloudflare → Workers & Pages → poveži repo: build `npm run build`, izlaz `dist`, env `VITE_SUPABASE_URL` i `VITE_SUPABASE_KEY`.
+1. ✅ GitHub repo `ruperstilcki/adrate` (javan).
+2. ✅ Cloudflare → Workers & Pages → Create application → link za **Pages** na dnu (ne Workers forma sa „Deploy command“) → poveži repo: build `npm run build`, izlaz `dist`, env `VITE_SUPABASE_URL` i `VITE_SUPABASE_KEY`.
 3. Google Cloud → OAuth klijent **AdRate web**: Authorized JavaScript origins `https://adrate.pages.dev` i `http://localhost:5173`; Authorized redirect URI `https://grxvpbnugbnsrtioonfq.supabase.co/auth/v1/callback`.
 4. Supabase → Authentication → Sign In / Providers → Google: **Client Secret** web klijenta (Client IDs ostaju).
 5. Supabase → Authentication → URL Configuration: Site URL `https://adrate.pages.dev`; Redirect URLs `https://adrate.pages.dev/**` i `http://localhost:5173/**`.
@@ -99,7 +99,7 @@ Engleski i srpski (latinica), isti tekstovi kao Android. `scripts/import-android
 
 | Faza | Sadržaj | Status |
 |---|---|---|
-| W1 | Projekat, konfiguracija, prijava, onboarding, ban, raspored sa karticama, podešavanja (jezik, odjava) | ✅ kod; deploy čeka ručne korake (§8) |
+| W1 | Projekat, konfiguracija, prijava, onboarding, ban, raspored sa karticama, podešavanja (jezik, odjava) | ✅ kod i deploy (adrate.pages.dev); Google prijava čeka korake 3–5 iz §8 |
 | W2 | Feed, gledanje, ocena, komentari, moje ocene, profil i poeni, blokirani, brisanje naloga | ✅ |
 | W3 | Admin | ✅ |
 | W4 | E2E testovi, uputstvo za ručnu proveru (`docs/PROVERA.md`), politika privatnosti za web | ✅ testovi i uputstvo; politika privatnosti čeka sajt |
