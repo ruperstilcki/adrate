@@ -2,7 +2,7 @@
 
 Web verzija aplikacije AdRate. Korisnik gleda kratke video reklame do kraja, ocenjuje ih zvezdicama i lajkom, piše zašto, komentariše i skuplja poene. Admin postavlja reklame i moderira komentare. Sve je isto kao u Android aplikaciji, sa istim nalogom i istim poenima.
 
-Sajt: https://adrate.pages.dev (kad se poveže Cloudflare Pages, vidi [SPEC.md §8](SPEC.md))
+Sajt: https://adrate.pages.dev
 
 ## Pregled
 
