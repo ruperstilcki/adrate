@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { t, tp } from '../i18n'
 import { errorMessage } from '../lib/errors'
+import * as api from '../lib/api'
+import { websiteHost } from '../lib/website'
 import { thumbnailUrl } from '../lib/supabase'
 import { goBack } from './router'
 import { Icon, type IconName } from './icons'
@@ -196,6 +198,31 @@ export function Thumbnail({ path, className }: { path: string; className?: strin
     <div className={className ? `thumb ${className}` : 'thumb'}>
       <img src={thumbnailUrl(path)} alt="" loading="lazy" />
     </div>
+  )
+}
+
+/**
+ * The advertiser's website, shown once the ad was watched (SPEC §5). It opens in a new tab; [record] counts the user
+ * once for the admin's statistics (off for the admin's own pages).
+ */
+export function SiteLink({ adId, url, record = true, compact = false }: { adId: string; url: string; record?: boolean; compact?: boolean }) {
+  const count = () => {
+    if (record) void api.recordSiteVisit(adId).catch(() => undefined)
+  }
+  return (
+    <a
+      className={compact ? 'btn text site-link' : 'btn tonal site-link'}
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={count}
+      onAuxClick={(e) => {
+        if (e.button === 1) count()
+      }}
+    >
+      <Icon name="openInNew" size={18} />
+      <span className="label">{t('visit_site', websiteHost(url))}</span>
+    </a>
   )
 }
 

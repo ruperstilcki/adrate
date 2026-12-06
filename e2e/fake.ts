@@ -29,6 +29,7 @@ export interface FakeAd {
   max_rewarded_ratings: number | null
   is_active: boolean
   created_at: string
+  website_url: string | null
 }
 
 interface View {
@@ -83,6 +84,8 @@ export interface Server {
   /** Every RPC call, in order: [name, body]. */
   calls: [string, Record<string, unknown>][]
   uploads: { path: string; type: string | null; bytes: number }[]
+  /** record_site_visit: one per ad, as the table's primary key (ad, user). */
+  siteVisits: Set<string>
   logouts: string[]
   deletedAccount: boolean
   /** Make complete_view refuse until this many ms after start (like the server's duration − 1.5 s check). */
@@ -110,6 +113,7 @@ export function demoAd(patch: Partial<FakeAd> = {}): FakeAd {
     max_rewarded_ratings: null,
     is_active: true,
     created_at: iso(60_000),
+    website_url: null,
     ...patch,
   }
 }
@@ -139,7 +143,7 @@ export function newServer(patch: Partial<Server['status']> = {}): Server {
     },
     adminSettings: { id: 1, ecpm_estimate_usd: 2, point_value_usd: 0.001, payout_pool_percent: 40, assumed_ratings_per_hour: 20, pause_margin: 2 },
     details: { birth_year: 1990, gender: null, city: 'Novi Sad' },
-    ads: [demoAd({ id: 'ad-1', title: 'Sunny Juice', brand: 'Sunwave' }), demoAd({ id: 'ad-2', title: 'Echo Phone', brand: 'Echolite', category: 'tech', created_at: iso(120_000) })],
+    ads: [demoAd({ id: 'ad-1', title: 'Sunny Juice', brand: 'Sunwave', website_url: 'https://www.sunwave.example/juice?ref=adrate' }), demoAd({ id: 'ad-2', title: 'Echo Phone', brand: 'Echolite', category: 'tech', created_at: iso(120_000) })],
     views: [],
     ratings: [],
     comments: [],
@@ -148,6 +152,7 @@ export function newServer(patch: Partial<Server['status']> = {}): Server {
     ledger: [{ id: 1, delta: 150, reason: 'rating', note: null, created_at: iso(86_400_000) }, { id: 2, delta: -30, reason: 'admin_adjust', note: 'Test', created_at: iso(3_600_000) }],
     calls: [],
     uploads: [],
+    siteVisits: new Set(),
     logouts: [],
     deletedAccount: false,
     completeSlackMs: 1_500,
@@ -175,6 +180,7 @@ function summary(s: Server, adId: string) {
     avg_stars: list.length ? list.reduce((a, r) => a + r.stars, 0) / list.length : 0,
     like_ratio: list.length ? list.filter((r) => r.liked).length / list.length : 0,
     histogram,
+    website_url: s.ads.find((a) => a.id === adId)?.website_url ?? null,
   }
 }
 
@@ -245,11 +251,15 @@ function rpc(s: Server, name: string, p: Record<string, unknown>, route: Route) 
         route,
         s.ratings.map((r) => {
           const a = ad(r.ad_id)!
-          return { rating_id: r.id, ad_id: a.id, title: a.title, brand: a.brand, thumbnail_path: a.thumbnail_path, stars: r.stars, liked: r.liked, tags: r.tags, reason: r.reason, points_awarded: r.points, created_at: r.created_at }
+          return { rating_id: r.id, ad_id: a.id, title: a.title, brand: a.brand, thumbnail_path: a.thumbnail_path, stars: r.stars, liked: r.liked, tags: r.tags, reason: r.reason, points_awarded: r.points, created_at: r.created_at, website_url: a.website_url }
         }),
       )
     case 'ad_summary':
       return json(route, summary(s, String(p.p_ad_id)))
+    case 'record_site_visit':
+      if (!s.views.some((v) => v.ad_id === p.p_ad_id && v.completed)) return raise(route, 'not_watched')
+      s.siteVisits.add(String(p.p_ad_id))
+      return json(route, null)
     case 'get_comments':
       if (!s.ratings.some((r) => r.ad_id === p.p_ad_id)) return raise(route, 'rate_first')
       return json(route, s.comments.filter((c) => c.ad_id === p.p_ad_id && !c.hidden && !s.blocked.has(c.user_id)).map((c) => commentRow(s, c)))
@@ -294,6 +304,7 @@ function rpc(s: Server, name: string, p: Record<string, unknown>, route: Route) 
       return json(route, {
         summary: summary(s, String(p.p_ad_id)),
         views: { started: views.length, completed: views.filter((v) => v.completed).length, abandoned: views.filter((v) => v.abandoned).length },
+        site_visits: s.siteVisits.has(String(p.p_ad_id)) ? 4 : 3,
         tags: { funny: 3, informative: 1 },
         age_bands: { '25-34': { ratings: 2, avg_stars: 4.5 }, unknown: { ratings: 1, avg_stars: 3 } },
         genders: { female: { ratings: 1, avg_stars: 5 }, unknown: { ratings: 2, avg_stars: 3.5 } },

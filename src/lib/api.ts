@@ -70,6 +70,8 @@ export interface Ad {
   max_rewarded_ratings: number | null
   is_active: boolean
   created_at: string
+  /** The advertiser's site, https (SPEC §5). */
+  website_url: string | null
 }
 
 export interface StartViewResult {
@@ -106,6 +108,7 @@ export interface MyRating {
   reason: string | null
   points_awarded: number
   created_at: string
+  website_url: string | null
 }
 
 export interface Comment {
@@ -129,6 +132,7 @@ export interface AdSummary {
   avg_stars: number
   like_ratio: number
   histogram: number[]
+  website_url?: string | null
 }
 
 export interface BlockedUser {
@@ -178,6 +182,8 @@ export interface SegmentStats {
 export interface AdDetails {
   summary: AdSummary
   views: { started: number; completed: number; abandoned: number }
+  /** How many users opened the website. */
+  site_visits?: number
   tags: Record<string, number>
   age_bands: Record<string, SegmentStats>
   genders: Record<string, SegmentStats>
@@ -294,6 +300,8 @@ export const submitRating = (p: { viewId: string; stars: number; liked: boolean;
 
 export const myRatings = (limit = 100) => rpc<MyRating[]>('get_my_ratings', { p_limit: limit })
 export const adSummary = (adId: string) => rpc<AdSummary>('ad_summary', { p_ad_id: adId })
+/** Counts the user once per ad for the admin's statistics; no points. Only after the ad was watched. */
+export const recordSiteVisit = (adId: string) => rpc<void>('record_site_visit', { p_ad_id: adId })
 
 // ---- comments ----
 
@@ -325,6 +333,7 @@ export interface AdFields {
   points_reward: number
   max_rewarded_ratings: number | null
   is_active: boolean
+  website_url: string | null
 }
 
 /**

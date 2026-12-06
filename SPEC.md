@@ -51,6 +51,7 @@ Build bez ovih vrednosti ne pada, nego aplikacija prikazuje „Server nije pode�
 | Ocena (zvezdice, like, oznake, „zašto“, javni komentar) | ✔ | `submit_rating` |
 | Komentari, odgovori, lajk, prijava, blokiranje, brisanje svog | ✔ | `get_comments`, `post_comment`… |
 | Moje ocene | ✔ | `get_my_ratings` |
+| Sajt oglašivača posle gledanja (ocena, diskusija, Moje ocene) | ✔ | nova kartica, `noopener noreferrer`; `record_site_visit` (Android SPEC §7.6) |
 | Profil, nivo, istorija poena, izmena profila | ✔ | `points_ledger`, `update_my_profile` |
 | Podešavanja: jezik, blokirani, pravne stranice, odjava, brisanje naloga | ✔ | `delete_my_account` |
 | Admin: reklame, postavljanje i izmena, pregled, statistika, prijave, podešavanja | ✔ | §5 |
@@ -73,7 +74,7 @@ Vidi ga samo nalog sa `role = 'admin'`; server proverava ulogu na svakom pozivu.
 
 - **Lista reklama** (`admin_ad_stats`) sa uključivanjem i isključivanjem.
 - **Nova reklama:** MP4, 5–120 s, najviše 50 MB (upozorenje iznad 20 MB), isto kao `VideoMetadata` na Android-u. Trajanje i dimenzije čita `<video>`, a sličicu pravi `<canvas>` iz kadra na 1 s (JPEG). Video se šalje sa prikazom napretka. Reklama se snima **neaktivna**; admin je pogleda i uključi.
-- **Izmena, pregled i statistika** (`admin_ad_details`).
+- **Izmena, pregled i statistika** (`admin_ad_details`). Sajt oglašivača se upisuje uz reklamu (`example.com` → `https://example.com`, `src/lib/website.ts`), a statistika pokazuje koliko je korisnika otvorilo sajt.
 - **Prijavljeni komentari:** sakrij/prikaži, odbaci prijave, suspenduj/vrati autora.
 - **Podešavanja aplikacije:** dnevni limit, verzija uslova i ostale kolone `app_config` koje admin sme da menja, plus `admin_settings`.
 
@@ -103,10 +104,12 @@ Engleski i srpski (latinica), isti tekstovi kao Android. `scripts/import-android
 | W1 | Projekat, konfiguracija, prijava, onboarding, ban, raspored sa karticama, podešavanja (jezik, odjava) | ✅ kod i deploy (adrate.pages.dev), Google prijava radi |
 | W2 | Feed, gledanje, ocena, komentari, moje ocene, profil i poeni, blokirani, brisanje naloga | ✅ |
 | W3 | Admin | ✅ |
-| W4 | E2E testovi, uputstvo za ručnu proveru (`docs/PROVERA.md`), politika privatnosti za web | ✅ testovi i uputstvo; politika privatnosti čeka sajt |
+| W4 | E2E testovi, uputstvo za ručnu proveru (`docs/PROVERA.md`), politika privatnosti za web | ✅ (politika privatnosti ima deo o web verziji i sajtovima oglašivača) |
 
 ## 10. Dnevnik odluka
 
 | Datum | Odluka |
 |---|---|
 | 6. 12. 2026 | Web ima korisnički deo i admin. Google reklame na webu (AdSense) tek uz sopstveni domen. Hosting Cloudflare Pages, kao Saldo. |
+| 6. 12. 2026 | Imena klasa i adrese zahteva ne smeju da liče na reklame (`ad-card`, `/ads?id=`): blokatori (EasyList) ih kriju ili blokiraju. Čuva ih `e2e/adblock.spec.ts` i lažni server. |
+| 6. 12. 2026 | Sajt oglašivača tek posle gledanja, broji se jednom po korisniku, bez poena (kao Android). |

@@ -1,7 +1,7 @@
 import { Icon } from '../app/icons'
 import { Link } from '../app/Link'
 import { paths } from '../app/router'
-import { labels, LoadContent, MeterBar, PageHeader, StarsDisplay, Switch, Thumbnail, toast, useLoad } from '../app/ui'
+import { labels, LoadContent, MeterBar, PageHeader, SiteLink, StarsDisplay, Switch, Thumbnail, toast, useLoad } from '../app/ui'
 import { t, tp } from '../i18n'
 import * as api from '../lib/api'
 import { errorMessage } from '../lib/errors'
@@ -86,6 +86,13 @@ export function AdStats({ adId }: { adId: string }) {
                 </div>
               </div>
               <p className="small muted" style={{ marginTop: 12 }}>{t('stats_views', v.started, v.completed, v.abandoned, completion)}</p>
+              {ad.website_url && (
+                <div className="row-between" style={{ marginTop: 8, flexWrap: 'wrap', gap: 8 }}>
+                  <span className="small muted">{t('stats_site_visits', d.site_visits ?? 0)}</span>
+                  {/* The admin's own clicks are not counted. */}
+                  <SiteLink adId={adId} url={ad.website_url} record={false} compact />
+                </div>
+              )}
             </section>
 
             <h2 className="section-title">{t('stats_tags')}</h2>

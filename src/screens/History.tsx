@@ -1,7 +1,7 @@
 import { Icon } from '../app/icons'
 import { Link } from '../app/Link'
 import { paths } from '../app/router'
-import { labels, LoadContent, MessageBox, PageHeader, PointsBadge, StarsDisplay, Thumbnail, useLoad } from '../app/ui'
+import { labels, LoadContent, MessageBox, PageHeader, PointsBadge, SiteLink, StarsDisplay, Thumbnail, useLoad } from '../app/ui'
 import { t } from '../i18n'
 import * as api from '../lib/api'
 import { formatDate } from '../lib/format'
@@ -19,7 +19,8 @@ export function History() {
           ) : (
             <div>
               {ratings.map((r) => (
-                <Link key={r.rating_id} to={paths.comments(r.ad_id)} className="rating-row">
+                <div key={r.rating_id} className="rating-item">
+                <Link to={paths.comments(r.ad_id)} className="rating-row">
                   <Thumbnail path={r.thumbnail_path} />
                   <div className="grow">
                     <div className="title">{r.title}</div>
@@ -37,6 +38,12 @@ export function History() {
                     <div className="small muted">{formatDate(r.created_at)}</div>
                   </div>
                 </Link>
+                {r.website_url && (
+                  <div className="rating-site">
+                    <SiteLink adId={r.ad_id} url={r.website_url} compact />
+                  </div>
+                )}
+                </div>
               ))}
             </div>
           )

@@ -156,6 +156,43 @@ test('the whole clip fits on a short screen, with the controls below it', async 
   expect(controls.y + controls.height).toBeLessThanOrEqual(300)
 })
 
+test('the advertiser website opens in a new tab after watching, and the visit is counted', async ({ page }) => {
+  const problems = cspProblems(page)
+  const server = await fakeSupabase(page)
+  server.views.push({ id: 'view-done', ad_id: 'ad-1', started: Date.now() - 60_000, completed: true, abandoned: false })
+  await page.context().route('https://www.sunwave.example/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Sunwave shop</h1>' }))
+  await signedIn(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: /Sunny Juice/ }).click()
+  await expect(page).toHaveURL(/\/rate\/ad-1\?view=view-done$/)
+
+  const site = page.getByRole('link', { name: 'Visit sunwave.example' })
+  await expect(site).toHaveAttribute('href', 'https://www.sunwave.example/juice?ref=adrate')
+  await expect(site).toHaveAttribute('rel', 'noopener noreferrer')
+  const [shop] = await Promise.all([page.waitForEvent('popup'), site.click()])
+  await expect(shop.getByRole('heading', { name: 'Sunwave shop' })).toBeVisible()
+  await expect.poll(() => server.siteVisits.has('ad-1')).toBe(true)
+  // The rating is still there to finish.
+  await page.getByRole('radio', { name: '5 stars' }).click()
+  await page.getByRole('button', { name: 'Like', exact: true }).click()
+  await page.getByRole('button', { name: 'Submit rating' }).click()
+
+  await expect(page).toHaveURL(/\/ad\/ad-1\/comments$/)
+  await expect(page.getByRole('link', { name: 'Visit sunwave.example' })).toBeVisible()
+  await page.goto('/history')
+  await expect(page.getByRole('link', { name: 'Visit sunwave.example' })).toHaveCount(1)
+  expect(problems).toEqual([])
+})
+
+test('ads without a website show no link', async ({ page }) => {
+  const server = await fakeSupabase(page)
+  server.views.push({ id: 'view-2', ad_id: 'ad-2', started: Date.now() - 60_000, completed: true, abandoned: false })
+  await signedIn(page)
+  await page.goto('/rate/ad-2?view=view-2')
+  await expect(page.getByRole('heading', { name: 'Echo Phone' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Visit / })).toHaveCount(0)
+})
+
 test('a watched but unrated ad opens the rating directly', async ({ page }) => {
   const server = await fakeSupabase(page)
   server.views.push({ id: 'view-done', ad_id: 'ad-2', started: Date.now() - 60_000, completed: true, abandoned: false })

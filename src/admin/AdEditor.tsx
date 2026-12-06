@@ -4,6 +4,7 @@ import { goBack, navigate, paths } from '../app/router'
 import { ErrorText, labels, Loading, PageHeader, Switch, toast, ErrorBox } from '../app/ui'
 import { t } from '../i18n'
 import * as api from '../lib/api'
+import { MAX_WEBSITE, normalizeWebsite } from '../lib/website'
 import { checkVideo, MAX_BYTES, MAX_DURATION_MS, MIN_DURATION_MS, type VideoCheck, type VideoProblem } from '../lib/videoCheck'
 import { startUpload, uploadRunning } from './uploader'
 import { readVideoMetadata, type VideoMetadata } from './videoMetadata'
@@ -15,10 +16,11 @@ interface Form {
   category: string
   pointsReward: string
   maxRewarded: string
+  website: string
   isActive: boolean
 }
 
-const emptyForm: Form = { title: '', brand: '', description: '', category: 'other', pointsReward: '10', maxRewarded: '', isActive: false }
+const emptyForm: Form = { title: '', brand: '', description: '', category: 'other', pointsReward: '10', maxRewarded: '', website: '', isActive: false }
 
 /** Parsed and range-checked like EditorForm on Android and the database CHECKs. */
 export function parseForm(f: Form) {
@@ -28,8 +30,10 @@ export function parseForm(f: Form) {
   const maxOk = f.maxRewarded.trim() === '' || maxValue !== null
   const title = f.title.trim()
   const brand = f.brand.trim()
-  const valid = title !== '' && title.length <= 100 && brand !== '' && brand.length <= 60 && pointsOk && maxOk
-  return { valid, points: points ?? 0, maxRewarded: maxValue }
+  const website = normalizeWebsite(f.website)
+  const websiteOk = website !== undefined
+  const valid = title !== '' && title.length <= 100 && brand !== '' && brand.length <= 60 && pointsOk && maxOk && websiteOk
+  return { valid, points: points ?? 0, maxRewarded: maxValue, website: website ?? null, websiteOk }
 }
 
 interface Picked {
@@ -68,6 +72,7 @@ export function AdEditor({ adId }: { adId: string | null }) {
           category: ad.category,
           pointsReward: String(ad.points_reward),
           maxRewarded: ad.max_rewarded_ratings?.toString() ?? '',
+          website: ad.website_url ?? '',
           isActive: ad.is_active,
         })
         setLoad({ state: 'ready' })
@@ -122,6 +127,7 @@ export function AdEditor({ adId }: { adId: string | null }) {
         category: form.category,
         pointsReward: parsed.points,
         maxRewardedRatings: parsed.maxRewarded,
+        websiteUrl: parsed.website,
       })
       navigate(paths.admin(), { replace: true })
       return
@@ -136,6 +142,7 @@ export function AdEditor({ adId }: { adId: string | null }) {
         category: form.category,
         points_reward: parsed.points,
         max_rewarded_ratings: parsed.maxRewarded,
+        website_url: parsed.website,
         is_active: form.isActive,
       })
       toast(t('monetization_saved'))
@@ -199,6 +206,25 @@ export function AdEditor({ adId }: { adId: string | null }) {
         <label className="field">
           <span>{t('editor_description')}</span>
           <textarea rows={3} maxLength={api.MAX_TEXT} value={form.description} onChange={(e) => change({ description: e.target.value })} />
+        </label>
+        <label className="field">
+          <span>{t('editor_website')}</span>
+          <input
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="example.com"
+            maxLength={MAX_WEBSITE}
+            value={form.website}
+            aria-invalid={!parsed.websiteOk}
+            style={parsed.websiteOk ? undefined : { borderColor: 'var(--error)' }}
+            onChange={(e) => change({ website: e.target.value })}
+            onBlur={() => {
+              // Shows what will be saved: https added, host in lower case.
+              if (parsed.website) change({ website: parsed.website })
+            }}
+          />
+          <span className={parsed.websiteOk ? 'hint' : 'hint error-text'}>{t(parsed.websiteOk ? 'editor_website_hint' : 'editor_website_invalid')}</span>
         </label>
         <div className="grid-2">
           <label className="field">

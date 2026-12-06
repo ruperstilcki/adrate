@@ -31,6 +31,37 @@ test('admin: list, stats, switch off, edit and preview', async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+test('admin: the website is checked, completed with https and saved; the stats count visitors', async ({ page }) => {
+  const server = await fakeSupabase(page, admin())
+  await signedIn(page)
+  await page.goto('/admin/ads/ad-2/edit')
+  const website = page.getByLabel('Website (optional)')
+  const save = page.getByRole('button', { name: 'Save' })
+  await expect(website).toHaveValue('')
+
+  for (const bad of ['javascript:alert(1)', 'https://bank.example@evil.example', 'localhost']) {
+    await website.fill(bad)
+    await expect(page.getByText('Enter a web address such as example.com')).toBeVisible()
+    await expect(save).toBeDisabled()
+  }
+  await website.fill('Echolite.example/Phones')
+  await website.blur()
+  await expect(website).toHaveValue('https://echolite.example/Phones')
+  await save.click()
+  await expect(page.getByText('Saved')).toBeVisible()
+  expect(server.ads.find((a) => a.id === 'ad-2')!.website_url).toBe('https://echolite.example/Phones')
+
+  await expect(page.getByText('Opened the website: 3')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Visit echolite.example' })).toBeVisible()
+
+  // Clearing the field removes the website.
+  await page.goto('/admin/ads/ad-2/edit')
+  await website.fill('')
+  await save.click()
+  await expect(page.getByText('Saved')).toBeVisible()
+  expect(server.ads.find((a) => a.id === 'ad-2')!.website_url).toBeNull()
+})
+
 test('admin: upload a new ad, saved inactive', async ({ page }) => {
   const problems = cspProblems(page)
   const server = await fakeSupabase(page, admin())
@@ -43,6 +74,7 @@ test('admin: upload a new ad, saved inactive', async ({ page }) => {
   await page.getByLabel('Title').fill('Fresh Bread')
   await page.getByLabel('Brand').fill('Bakery')
   await page.getByLabel('Category').selectOption('food')
+  await page.getByLabel('Website (optional)').fill('bakery.example')
   await expect(upload).toBeEnabled()
   await upload.click()
 
@@ -50,7 +82,7 @@ test('admin: upload a new ad, saved inactive', async ({ page }) => {
   await expect(page.getByText('Upload finished. The ad is inactive until you switch it on.')).toBeVisible()
   await expect(page.getByRole('link', { name: /Fresh Bread/ })).toBeVisible()
   const created = server.ads[0]!
-  expect(created).toMatchObject({ title: 'Fresh Bread', brand: 'Bakery', category: 'food', is_active: false, duration_ms: 6000, width: 320, height: 180, points_reward: 10 })
+  expect(created).toMatchObject({ title: 'Fresh Bread', brand: 'Bakery', category: 'food', website_url: 'https://bakery.example', is_active: false, duration_ms: 6000, width: 320, height: 180, points_reward: 10 })
   expect(server.uploads.map((u) => [u.path, u.type])).toEqual([
     [`ad-thumbnails/${created.id}/thumb.jpg`, 'image/jpeg'],
     [`ad-videos/${created.id}/video.mp4`, 'video/mp4'],

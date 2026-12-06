@@ -1408,13 +1408,37 @@ button.chip {
 
 /* ---- history and profile ---- */
 
+.rating-item {
+  border-bottom: 1px solid var(--outline-variant);
+}
+
 .rating-row {
   display: flex;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--outline-variant);
   text-decoration: none;
   color: inherit;
+}
+
+/* Under the text column, outside the row's link (a link cannot hold another link). */
+.rating-site {
+  margin: -8px 0 8px 132px;
+}
+
+@media (max-width: 520px) {
+  .rating-site {
+    margin-left: 0;
+  }
+}
+
+.site-link {
+  max-width: 100%;
+}
+
+.site-link .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rating-row .thumb {

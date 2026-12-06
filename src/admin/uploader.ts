@@ -23,6 +23,7 @@ export interface NewAd {
   category: string
   pointsReward: number
   maxRewardedRatings: number | null
+  websiteUrl: string | null
 }
 
 let state: UploadState = { kind: 'idle' }
@@ -96,6 +97,7 @@ export function startUpload(ad: NewAd) {
         height: ad.height,
         points_reward: ad.pointsReward,
         max_rewarded_ratings: ad.maxRewardedRatings,
+        website_url: ad.websiteUrl,
         is_active: false,
       })
       set({ kind: 'done', adId: id, title })

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '../app/icons'
 import { navigate, paths } from '../app/router'
-import { Avatar, ConfirmDialog, Dialog, labels, LoadContent, MeterBar, PageHeader, StarsDisplay, toast, useLoad } from '../app/ui'
+import { Avatar, ConfirmDialog, Dialog, labels, LoadContent, MeterBar, PageHeader, SiteLink, StarsDisplay, toast, useLoad } from '../app/ui'
 import { t, tp } from '../i18n'
 import * as api from '../lib/api'
 import { errorMessage } from '../lib/errors'
@@ -119,6 +119,11 @@ export function Comments({ adId, justRatedPoints }: { adId: string; justRatedPoi
       <LoadContent load={value} onRetry={() => void reload()}>
         {(d) => (
           <>
+            {d.summary?.website_url && (
+              <div style={{ marginBottom: 12 }}>
+                <SiteLink adId={adId} url={d.summary.website_url} />
+              </div>
+            )}
             {d.summary && d.summary.ratings > 0 && <SummaryCard summary={d.summary} />}
             {d.threads.length === 0 && <p className="muted" style={{ padding: '24px 0' }}>{t('comments_empty')}</p>}
             <div>

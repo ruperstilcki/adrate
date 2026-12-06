@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Icon } from '../app/icons'
 import { navigate, paths } from '../app/router'
 import { applyRatingResult } from '../app/store'
-import { CheckRow, ErrorText, labels, PageHeader, StarInput, useLoad } from '../app/ui'
+import { CheckRow, ErrorText, labels, PageHeader, SiteLink, StarInput, useLoad } from '../app/ui'
 import { t } from '../i18n'
 import * as api from '../lib/api'
 
@@ -50,6 +50,11 @@ export function Rate({ adId, viewId }: { adId: string; viewId: string }) {
         <div>
           <h2 style={{ fontSize: '1.375rem' }}>{title || ' '}</h2>
           <p className="muted">{brand}</p>
+          {ad.state === 'ready' && ad.data.website_url && (
+            <div style={{ marginTop: 8 }}>
+              <SiteLink adId={adId} url={ad.data.website_url} />
+            </div>
+          )}
         </div>
 
         <h3>{t('rate_stars_question')}</h3>
