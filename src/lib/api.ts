@@ -327,16 +327,19 @@ export interface AdFields {
   is_active: boolean
 }
 
-/** Nulls are sent on purpose: here a null clears the column. */
-export async function updateAd(id: string, fields: AdFields): Promise<void> {
-  const { error } = await supabase.from('ads').update(fields).eq('id', id)
+/**
+ * Changes one ad. select() comes before the filter on purpose, so the URL starts with "ads?select=": ad blockers
+ * (EasyList) stop every request to "/ads?id=", and an admin with one would not be able to save.
+ */
+async function updateAdRow(id: string, values: Partial<AdFields> & { is_active?: boolean }): Promise<void> {
+  const { error } = await supabase.from('ads').update(values).select('id').eq('id', id)
   if (error) throw error
 }
 
-export async function setAdActive(id: string, active: boolean): Promise<void> {
-  const { error } = await supabase.from('ads').update({ is_active: active }).eq('id', id)
-  if (error) throw error
-}
+/** Nulls are sent on purpose: here a null clears the column. */
+export const updateAd = (id: string, fields: AdFields) => updateAdRow(id, fields)
+
+export const setAdActive = (id: string, active: boolean) => updateAdRow(id, { is_active: active })
 
 export async function insertAd(row: AdFields & { id: string; video_path: string; thumbnail_path: string; duration_ms: number; width: number | null; height: number | null }) {
   const { error } = await supabase.from('ads').insert(row)

@@ -344,7 +344,7 @@ function table(s: Server, name: string, request: Request, url: URL, route: Route
     if (method === 'PATCH') {
       const a = s.ads.find((x) => x.id === eq('id'))
       if (a) Object.assign(a, request.postDataJSON())
-      return route.fulfill({ status: 204, headers: cors })
+      return url.searchParams.has('select') ? json(route, a ? [{ id: a.id }] : []) : route.fulfill({ status: 204, headers: cors })
     }
   }
   if (name === 'app_config') {
@@ -365,6 +365,8 @@ export async function fakeSupabase(page: Page, s: Server = newServer()): Promise
   await page.route(`${SUPABASE}/**`, async (route) => {
     const request = route.request()
     const url = new URL(request.url())
+    // As a browser with an ad blocker: EasyList stops every request to "/ads?id=" (api.ts updateAdRow).
+    if (request.url().includes('/ads?id=')) return route.abort('blockedbyclient')
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
     const path = url.pathname
     if (path === '/auth/v1/logout') {

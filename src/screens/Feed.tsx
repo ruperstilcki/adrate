@@ -71,7 +71,7 @@ function AdCard({ ad, capReached }: { ad: api.FeedAd; capReached: boolean }) {
   return (
     <a
       href={target}
-      className="card ad-card"
+      className="card feed-card"
       onClick={(e) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
         e.preventDefault()
